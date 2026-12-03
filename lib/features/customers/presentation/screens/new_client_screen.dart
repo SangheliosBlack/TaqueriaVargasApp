@@ -5,22 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
 class AddNewClientScreen extends ConsumerWidget {
-
   static const String path = "/point-of-sale/clients/add-new-client";
 
   const AddNewClientScreen({super.key});
 
   @override
-  Widget build(BuildContext context,ref) {
-
+  Widget build(BuildContext context, ref) {
     return Scaffold(
       body: Container(
-        margin: EdgeInsets.only(
-          left:  0,
-          right: 0,
-          top: 20,
-          bottom: 20
-        ),
+        margin: EdgeInsets.only(left: 0, right: 0, top: 20, bottom: 20),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
@@ -42,22 +35,21 @@ class AddNewClientScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Divider(color: AppTheme.primary,height: 10),
+                    Divider(color: AppTheme.primary, height: 10),
                     Gap(15),
                     Container(
                       width: context.width * .5,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 20
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: 20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 20,
                         children: [
                           ClientDialogNameField(),
                           ClientDialogPhoneField(),
+                          ClientDialogEmailField(),
                           ClientDialogAddressField(),
                           Column(
-                            spacing:0,
+                            spacing: 0,
                             children: [
                               ClientDialogReferenceField(),
                               ClientsDialogButtons(),
@@ -70,7 +62,6 @@ class AddNewClientScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            
           ],
         ),
       ),

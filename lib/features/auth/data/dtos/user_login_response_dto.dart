@@ -1,34 +1,33 @@
 import 'user_dto.dart';
 
 class UserLoginResponseDTO {
-
   final UserDTO user;
   final String? accessToken;
-  final bool isOpenPOS;
+  final String? refreshToken;
 
   UserLoginResponseDTO({
     required this.user,
     this.accessToken,
-    required this.isOpenPOS
+    this.refreshToken,
   });
 
   factory UserLoginResponseDTO.fromJson(Map<String, dynamic> map) {
+    final userData = map['user'] is Map<String, dynamic>
+        ? map['user'] as Map<String, dynamic>
+        : map;
 
     return UserLoginResponseDTO(
-      user: UserDTO.fromJson(map['user']),
-      accessToken: map['accessToken'],
-      isOpenPOS: map['isOpenPosStation']
+      user: UserDTO.fromJson(userData),
+      accessToken: map['accessToken']?.toString(),
+      refreshToken: map['refreshToken']?.toString(),
     );
-
   }
 
   Map<String, dynamic> toMap() {
-
     return {
       'user': user.toMap(),
       'accessToken': accessToken,
+      'refreshToken': refreshToken,
     };
-
   }
-
 }

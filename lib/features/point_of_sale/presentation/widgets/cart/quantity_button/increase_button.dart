@@ -41,7 +41,7 @@ class IncreaseButton extends ConsumerWidget {
         ),
         child: Center(
           child: Icon(
-            FontAwesomeIcons.plus,
+            FontAwesomeIcons.plus.data,
             size: 10,
             color: AppTheme.primary,
           )

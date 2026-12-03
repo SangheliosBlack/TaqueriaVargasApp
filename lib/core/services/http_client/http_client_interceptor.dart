@@ -1,177 +1,191 @@
-// ignore_for_file: unnecessary_overrides
-
 import 'package:dio/dio.dart';
 import 'package:taqueria_vargas/core/constants/constants.dart';
 import 'package:taqueria_vargas/core/services/local_storage/local_storage_service.dart';
 
-
 class HttpClientInterceptor extends Interceptor {
-
   final LocalStorageService localStorageService;
 
   HttpClientInterceptor({required this.localStorageService});
 
   @override
-Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    if (!_isPublicEndpoint(options.path)) {
+      final accessToken = await localStorageService.getValue(
+        key: LocalStorageKeys.ACCESS_TOKEN,
+      );
 
-  if (!_isPublicEndpoint(options.path)) {
-
-    final accessToken = await localStorageService.getValue(key: LocalStorageKeys.ACCESS_TOKEN);
-
-    if (accessToken != null) {
-
-      options.headers["Authorization"] = "Bearer $accessToken";
-
-    } else {
-
-      //print("No se encontró un token de acceso. Es posible que el usuario deba iniciar sesión nuevamente.");
-
+      if (accessToken != null && accessToken.isNotEmpty) {
+        options.headers['Authorization'] = 'Bearer $accessToken';
+      }
     }
 
+    options.headers.putIfAbsent(
+      'Content-Type',
+      () => 'application/json; charset=utf-8',
+    );
+
+    handler.next(options);
   }
 
-  options.headers.putIfAbsent("Content-Type", () => "application/json; charset=utf-8");
+  bool _isPublicEndpoint(String path) {
+    const publicEndpoints = [
+      '/auth/login',
+      '/auth/register',
+      '/auth/refresh',
+    ];
 
-  super.onRequest(options, handler);
-}
-
-bool _isPublicEndpoint(String path) {
-
-  const publicEndpoints = [
-    '/auth/login', 
-    '/auth/register',
-  ];
-
-  return publicEndpoints.any((endpoint) => path.contains(endpoint));
-  
-}
-
+    return publicEndpoints.any(path.contains);
+  }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) async {
-
+  void onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     if (err.type == DioExceptionType.connectionTimeout) {
-      handler.next(DioException(
-      requestOptions: err.requestOptions,
-      error: "La conexión tardó demasiado. Por favor, verifica tu internet.",
-      response: err.response,
-      message: "La conexión tardó demasiado. Por favor, verifica tu internet.",
+      handler.next(_withMessage(
+        err,
+        'La conexión tardó demasiado. Por favor, verifica tu internet.',
       ));
       return;
     }
+
     if (err.type == DioExceptionType.receiveTimeout) {
-      handler.next(DioException(
-      requestOptions: err.requestOptions,
-      error: "El servidor tardó demasiado en responder.",
-      response: err.response,
-      message: "El servidor tardó demasiado en responder.",
+      handler.next(_withMessage(
+        err,
+        'El servidor tardó demasiado en responder.',
       ));
       return;
     }
+
     if (err.type == DioExceptionType.sendTimeout) {
-      handler.next(DioException(
-      requestOptions: err.requestOptions,
-      error: "El envío de datos tardó demasiado.",
-      response: err.response,
-      message: "El envío de datos tardó demasiado.",
+      handler.next(_withMessage(
+        err,
+        'El envío de datos tardó demasiado.',
       ));
       return;
     }
-    
-    if (err.response?.statusCode == 401) {
 
-      final requestPath = err.requestOptions.path;
-
-      if (requestPath.contains('/auth/login') || requestPath.contains('/register')) {
-
-        //print("Error 401 en $requestPath: Credenciales inválidas, no se requiere refresh token.");
-
-        final errorMessage = err.response?.data != null ? err.response?.data["message"] ?? "Unauthorized" : "Unauthorized";
-
-        handler.next(DioException(
-          requestOptions: err.requestOptions,
-          error: errorMessage,
-          response: err.response,
-          message: errorMessage
-        ));
-
-        return;
-      
-      }
-
-      try {
-        await refreshToken();
-        handler.resolve(await _retry(err.requestOptions));
-      } catch (e) {
-        handler.next(DioException(
-          requestOptions: err.requestOptions,
-          error: "Token refresh failed: $e",
-        ));
-      }
+    if (err.response?.statusCode != 401) {
+      handler.next(err);
       return;
     }
 
-    handler.next(err);
-  }
+    final requestPath = err.requestOptions.path;
+    if (requestPath.contains('/auth/login') ||
+        requestPath.contains('/auth/refresh') ||
+        requestPath.contains('/register')) {
+      final responseData = err.response?.data;
+      final message = responseData is Map
+          ? responseData['message']?.toString() ?? 'Unauthorized'
+          : 'Unauthorized';
 
-  Future<void> refreshToken() async {
-
-    final refreshToken = await localStorageService.getValue(key: LocalStorageKeys.ACCESS_TOKEN);
-
-    if (refreshToken == null) {
-
-      throw Exception("Refresh token not found");
-
+      handler.next(_withMessage(err, message));
+      return;
     }
 
     try {
-
-
-      final dio = Dio(
-        BaseOptions(
-          baseUrl: '${Environments.PATH_URL}/api/${Environments.API_VERSION}/${Environments.ENVIROMENT}'
-        ),
+      await refreshToken();
+      handler.resolve(await _retry(err.requestOptions));
+    } catch (error) {
+      handler.next(
+        _withMessage(err, 'Token refresh failed: $error'),
       );
+    }
+  }
 
+  Future<void> refreshToken() async {
+    final refreshToken = await localStorageService.getValue(
+      key: LocalStorageKeys.REFRESH_TOKEN,
+    );
+
+    if (refreshToken == null || refreshToken.isEmpty) {
+      throw Exception('Refresh token not found');
+    }
+
+    final dio = Dio(
+      BaseOptions(
+        baseUrl:
+            '${Environments.PATH_URL}/api',
+      ),
+    );
+
+    try {
       final response = await dio.post(
         '/auth/refresh',
+        data: {'refreshToken': refreshToken},
         options: Options(
           headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer $refreshToken",
+            'Content-Type': 'application/json',
           },
         ),
       );
 
-      await localStorageService.setValue(key: LocalStorageKeys.ACCESS_TOKEN, value: response.data["data"]["accessToken"].toString());
-    } catch (e) {
-      throw Exception("Failed to refresh token: $e");
+      final data = response.data['data'];
+      if (data is! Map) {
+        throw Exception('Invalid refresh response');
+      }
+
+      final responseData = Map<String, dynamic>.from(data);
+      final accessToken = responseData['accessToken']?.toString();
+      if (accessToken == null || accessToken.isEmpty) {
+        throw Exception('Access token was not returned');
+      }
+
+      await localStorageService.setValue(
+        key: LocalStorageKeys.ACCESS_TOKEN,
+        value: accessToken,
+      );
+
+      final newRefreshToken = responseData['refreshToken']?.toString();
+      if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
+        await localStorageService.setValue(
+          key: LocalStorageKeys.REFRESH_TOKEN,
+          value: newRefreshToken,
+        );
+      }
+    } finally {
+      dio.close(force: true);
     }
   }
 
   Future<Response<dynamic>> _retry(RequestOptions requestOptions) async {
-    final accessToken = await localStorageService.getValue(key: LocalStorageKeys.ACCESS_TOKEN);
-
-    if (accessToken == null) {
-      throw Exception("Access token not found");
-    }
-
-    final options = Options(
-      method: requestOptions.method,
-      headers: {
-        "Authorization": "Bearer $accessToken",
-      },
+    final accessToken = await localStorageService.getValue(
+      key: LocalStorageKeys.ACCESS_TOKEN,
     );
+
+    if (accessToken == null || accessToken.isEmpty) {
+      throw Exception('Access token not found');
+    }
 
     return Dio(
       BaseOptions(
-        baseUrl: Environments.PATH_URL,
+        baseUrl: '${Environments.PATH_URL}/api',
       ),
     ).request<dynamic>(
       requestOptions.path,
       data: requestOptions.data,
       queryParameters: requestOptions.queryParameters,
-      options: options,
+      options: Options(
+        method: requestOptions.method,
+        headers: {
+          'Authorization': 'Bearer $accessToken',
+          'Content-Type': 'application/json; charset=utf-8',
+        },
+      ),
+    );
+  }
+
+  DioException _withMessage(DioException error, String message) {
+    return DioException(
+      requestOptions: error.requestOptions,
+      error: message,
+      response: error.response,
+      message: message,
+      type: error.type,
     );
   }
 }

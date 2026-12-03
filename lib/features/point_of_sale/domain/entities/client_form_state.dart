@@ -1,13 +1,14 @@
 class ClientFormState {
-
   final String name;
   final String phone;
+  final String email;
   final String address;
   final String reference;
 
   ClientFormState({
     this.name = "",
     this.phone = "",
+    this.email = "",
     this.address = "",
     this.reference = "",
   });
@@ -15,23 +16,22 @@ class ClientFormState {
   ClientFormState copyWith({
     String? name,
     String? phone,
+    String? email,
     String? address,
     String? reference,
   }) {
     return ClientFormState(
       name: name ?? this.name,
       phone: phone ?? this.phone,
+      email: email ?? this.email,
       address: address ?? this.address,
       reference: reference ?? this.reference,
     );
   }
 
   bool get isValid {
-
     final phoneSanitized = phone.replaceAll(" ", "");
-    
-    return name.isNotEmpty && phone.isNotEmpty && phoneSanitized.length >= 10;
-    
-  }
 
+    return name.isNotEmpty && phone.isNotEmpty && phoneSanitized.length >= 10;
+  }
 }

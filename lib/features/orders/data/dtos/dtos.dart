@@ -6,3 +6,4 @@ export 'order_status_dto.dart';
 export 'order_detail_dto.dart';
 export 'order_user_dto.dart';
 export 'order_dto.dart';
+export 'order_summary_dto.dart';

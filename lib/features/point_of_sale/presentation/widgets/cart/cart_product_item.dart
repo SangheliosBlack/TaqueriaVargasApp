@@ -51,6 +51,7 @@ class CartProductItem extends ConsumerWidget {
               vertical: 10
             ),
           decoration: BoxDecoration(
+            color: Colors.white,
             border: Border.all(
               color: Colors.grey.withValues(alpha: .20),
               width: 1

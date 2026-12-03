@@ -8,48 +8,35 @@ part 'product_provider.g.dart';
 
 @Riverpod(keepAlive: true)
 class Products extends _$Products {
-
-  @override 
+  @override
   ProductsState build() => ProductsState();
 
   ProductsUseCases get useCases => ref.read(useCasesProducts);
 
   Future<void> fetchAllProducts() async {
-
-    await Future.delayed(const Duration(seconds: 2));
-
     final response = await useCases.fetchAllProducts.execute();
 
-    if(response is DataSuccess){
-
+    if (response is DataSuccess) {
       state = state.copyWith(
         products: response.data,
         isLoading: false,
       );
-
+    } else {
+      state = state.copyWith(isLoading: false);
     }
-
   }
 
   void toggleCategorySelection(CategoryEntity category) {
-
     final updatedCategories = state.products.map((existingCategory) {
-
       if (existingCategory.id == category.id) {
-
         existingCategory.isSelected = true;
-
-      }else{
-        
+      } else {
         existingCategory.isSelected = false;
-
       }
 
       return existingCategory;
-
     }).toList();
 
     state = state.copyWith(products: updatedCategories);
   }
-
 }

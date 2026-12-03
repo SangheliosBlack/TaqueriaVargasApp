@@ -9,10 +9,12 @@ class ClientDialogAddressField extends ConsumerStatefulWidget {
   const ClientDialogAddressField({super.key});
 
   @override
-  ConsumerState<ClientDialogAddressField> createState() => _ClientDialogAddressFieldState();
+  ConsumerState<ClientDialogAddressField> createState() =>
+      _ClientDialogAddressFieldState();
 }
 
-class _ClientDialogAddressFieldState extends ConsumerState<ClientDialogAddressField> {
+class _ClientDialogAddressFieldState
+    extends ConsumerState<ClientDialogAddressField> {
   late final TextEditingController _controller;
 
   @override
@@ -36,7 +38,8 @@ class _ClientDialogAddressFieldState extends ConsumerState<ClientDialogAddressFi
         if (next == null) {
           _controller.clear(); // Cliente eliminado
         } else {
-          _controller.text = next.address ?? ""; // Asumiendo que `address` es la propiedad del cliente
+          _controller.text = next.address ??
+              ""; // Asumiendo que `address` es la propiedad del cliente
         }
       },
     );
@@ -68,8 +71,9 @@ class _ClientDialogAddressFieldState extends ConsumerState<ClientDialogAddressFi
           ),
         ),
         filled: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
-        fillColor:  Colors.white,        
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+        fillColor: Colors.white,
         border: OutlineInputBorder(
           borderSide: BorderSide(color: Colors.grey.withAlpha(50)),
           borderRadius: const BorderRadius.all(Radius.circular(10)),

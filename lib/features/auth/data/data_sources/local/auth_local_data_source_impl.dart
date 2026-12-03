@@ -18,6 +18,14 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   }
 
   @override
+  Future<void> saveRefreshToken({required String token}) async {
+    await localStorageService.setValue(
+      key: LocalStorageKeys.REFRESH_TOKEN,
+      value: token,
+    );
+  }
+
+  @override
   Future <DataState<UserEntity>>? getCachedUser() async {
     
     final UserEntity? userEntity =  await CacheServiceImpl().getData(key: HiveBoxConstants.saveUser);

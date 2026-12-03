@@ -1,7 +1,6 @@
 import 'package:taqueria_vargas/features/products/domain/domain.dart';
 
 class ProductsState {
-
   final List<CategoryEntity> products;
   final bool isLoading;
 
@@ -21,22 +20,17 @@ class ProductsState {
   }
 
   List<ProductEntity> getAllProducts() {
-
     if (products.isEmpty) {
       return [];
     }
-    
 
-    final selectedCategory = products.firstWhere((category) => category.isSelected);
+    final selectedCategory =
+        products.firstWhere((category) => category.isSelected);
 
-    if(selectedCategory.id == 0) {
-
+    if (selectedCategory.id == 'all') {
       return products.expand((category) => category.products).toList();
-
     }
 
     return selectedCategory.products;
-
   }
-  
 }

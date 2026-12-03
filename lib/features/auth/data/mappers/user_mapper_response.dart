@@ -15,12 +15,18 @@ class UserMapper {
       email: dto.email, 
       phone: dto.phone, 
       roles: RolesMapper.fromDtoList(dto.roles), 
-      company: CompanyMapper.fromDto(dto.company),
+      company: dto.company == null ? null : CompanyMapper.fromDto(dto.company!),
       posInfo: PosInfoMapper.toEntity(dto: dto.posInfo),
       isOpenToday: dto.isOpenToday,
+      role: dto.role,
+      permissions: dto.permissions,
+      online: dto.online,
+      fcmToken: dto.fcmToken,
+      createdAt: dto.createdAt,
+      updatedAt: dto.updatedAt,
+      lastLoginDate: dto.lastLoginDate,
     );
 
   }
 
 }
-

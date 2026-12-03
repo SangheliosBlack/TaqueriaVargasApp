@@ -4,7 +4,6 @@ import 'package:taqueria_vargas/features/shared/presentation/providers/cool_data
 import 'package:taqueria_vargas/features/shared/presentation/widgets/data_table/paginator/paginator.dart';
 
 class PaginatorDataTable<T> extends ConsumerWidget {
-
   final List<T> data;
   final List<int> cellsPerPage;
   final int totalDocuments;
@@ -18,133 +17,51 @@ class PaginatorDataTable<T> extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
-
     final coolDataTable = ref.watch(coolDataTableProvider);
 
-    double calculate = (totalDocuments / coolDataTable.showQuantity);
-
-    int totalPages = 0;
-
-    if (calculate.remainder(1) != 0) {
-      
-      totalPages = calculate.toInt() +1 ;
-
-    } 
+    final fallbackQuantity = cellsPerPage.where((quantity) => quantity > 0);
+    final validQuantity = coolDataTable.showQuantity > 0
+        ? coolDataTable.showQuantity
+        : (fallbackQuantity.isNotEmpty ? fallbackQuantity.first : 1);
+    final totalPages =
+        totalDocuments == 0 ? 1 : (totalDocuments / validQuantity).ceil();
 
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: Colors.grey.withValues(alpha: .1),
-            width: 1
-          )
-        )
-      ),
-      padding: EdgeInsets.symmetric(
-        vertical: 6,
-        horizontal: 15
-      ),
+          border: Border(
+              top: BorderSide(
+                  color: Colors.grey.withValues(alpha: .1), width: 1))),
+      padding: EdgeInsets.symmetric(vertical: 6, horizontal: 15),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          ShowingEntries(
-            dataLenght: data.length,
-            cellsPerPage:cellsPerPage
-          ),
+          ShowingEntries(dataLenght: data.length, cellsPerPage: cellsPerPage),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
-            spacing: 5,
             children: [
               CurerrentDataLabel(
                 dataLenght: data.length,
-                totalDocuments:totalDocuments,
+                totalDocuments: totalDocuments,
                 totalPages: totalPages,
-              ),       
-              IndicatorDots(
-                onTap: (){
-
-                  ref.read(coolDataTableProvider.notifier).updateCurrentPage(newCurrentPage: 1);
-
-                },
-                reverse: true,
-                index: 1,
-                opacity: totalPages <= 3 ?  .2  : coolDataTable.currentPage  > 2 ? 1 : .2,
               ),
               PreviousButton(
                 active: coolDataTable.currentPage != 1,
               ),
-              Builder(
-                builder: (context) {
-
-                  int currentIndex = coolDataTable.currentPage == 1 ?  1 :(coolDataTable.currentPage - 1);
-
-                  if(coolDataTable.currentPage == totalPages){
-
-                    currentIndex = totalPages - 2;
-
-                  }
-
-                  return ButtonPaginator(
-                    active: coolDataTable.currentPage == currentIndex,
-                    index: currentIndex ,
-                    limit: currentIndex >= totalPages ,
-                  );
-                }
-              ),
-              Builder(
-                builder: (context) {
-
-                  int currentIndex = coolDataTable.currentPage == 1 ? 2 : coolDataTable.currentPage;
-
-                  if(coolDataTable.currentPage == totalPages){
-
-                    currentIndex = totalPages - 1;
-
-                  }
-
-                  return ButtonPaginator(
-                    active: coolDataTable.currentPage == currentIndex,
-                    index: currentIndex,
-                    limit: currentIndex >= totalPages ,
-                  );
-                }
-              ),
-              Builder(
-                builder: (context) {
-
-                  int currentIndex = coolDataTable.currentPage == 1 ? 3 : (coolDataTable.currentPage + 1);
-
-                  if(coolDataTable.currentPage == totalPages){
-
-                    currentIndex = totalPages;
-
-                  }
-
-                  return ButtonPaginator(
-                    active: coolDataTable.currentPage == currentIndex ,
-                    index: currentIndex,
-                    limit: currentIndex > totalPages ,
-                  );
-                }
-              ),
+              ...List.generate(totalPages.clamp(1, 3), (index) {
+                final page = index + 1;
+                return ButtonPaginator(
+                  active: coolDataTable.currentPage == page,
+                  index: page,
+                  limit: false,
+                );
+              }),
               NextButton(
                 active: coolDataTable.currentPage != totalPages,
-              ),
-              IndicatorDots(
-                onTap: (){
-
-                  ref.read(coolDataTableProvider.notifier).updateCurrentPage(newCurrentPage: totalPages);
-
-                },
-                index: totalPages,
-                opacity: totalPages <= 3 ?  .2  :  coolDataTable.currentPage + 2  <= totalPages  ? 1 : .2,
               ),
             ],
           ),
         ],
       ),
     );
-
   }
-
 }

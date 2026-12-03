@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class AdaptiveImage extends StatelessWidget {
-
   final String? imageUrl;
   final double? borderRadius;
   final double aspectRatio;
@@ -10,36 +9,43 @@ class AdaptiveImage extends StatelessWidget {
   const AdaptiveImage({
     super.key,
     this.imageUrl,
-    this.aspectRatio = 16/9,
-    this.borderRadius
+    this.aspectRatio = 16 / 9,
+    this.borderRadius,
   });
 
   @override
   Widget build(BuildContext context) {
+    final normalizedUrl = imageUrl?.trim();
 
-  return AspectRatio(
-    aspectRatio: aspectRatio,
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius ?? 0),
-      child: CachedNetworkImage(
-        imageUrl: imageUrl ?? "",
-        imageBuilder: (context, imageProvider) => Container(
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: imageProvider,
-                fit: BoxFit.cover,
-                colorFilter: ColorFilter.mode(
-                  Colors.transparent, BlendMode.colorBurn
-                )
+    return AspectRatio(
+      aspectRatio: aspectRatio,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius ?? 0),
+        child: normalizedUrl == null || normalizedUrl.isEmpty
+            ? const Center(child: Icon(Icons.image_not_supported_outlined))
+            : CachedNetworkImage(
+                imageUrl: normalizedUrl,
+                imageBuilder: (context, imageProvider) => Container(
+                  decoration: BoxDecoration(
+                    image: DecorationImage(
+                      image: imageProvider,
+                      fit: BoxFit.cover,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.transparent,
+                        BlendMode.colorBurn,
+                      ),
+                    ),
+                  ),
+                ),
+                placeholder: (context, url) => Center(
+                  child: CircularProgressIndicator(
+                    color: Colors.grey.withValues(alpha: .4),
+                  ),
+                ),
+                errorWidget: (context, url, error) =>
+                    const Icon(Icons.error_outline),
               ),
-            ),
-          ),
-          placeholder: (context, url) => Center(child: CircularProgressIndicator(color: Colors.grey.withValues(alpha: .4))),
-          errorWidget: (context, url, error) => Icon(Icons.error),
-        ),
-    ),
-  );
-
+      ),
+    );
   }
-
 }

@@ -4,29 +4,17 @@ import 'package:flutter/material.dart';
 import 'total_description.dart';
 
 class TotalDescription extends StatelessWidget {
-
   const TotalDescription({super.key});
 
   @override
   Widget build(BuildContext context) {
-
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: Offset(0, -10)
-          )
-        ],
-        border: Border(
-          top: BorderSide(
-            color: Colors.grey.withValues(alpha: 0.1),
-            width: 1.0
-          ),
-        )
-      ),
+          color: Colors.white,
+          border: Border(
+            top: BorderSide(
+                color: Colors.grey.withValues(alpha: 0.1), width: 1.0),
+          )),
       padding: EdgeInsets.only(
         left: 15,
         right: 15,
@@ -36,7 +24,10 @@ class TotalDescription extends StatelessWidget {
         spacing: 10,
         children: [
           //SelectClientCard(),
-          DeliveryLabel(),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: DeliveryLabel(),
+          ),
           //SubTotalLabel(),
           //DiscountLabel(),
           //TaxesLabel(),
@@ -51,13 +42,13 @@ class TotalDescription extends StatelessWidget {
             dashGapLength: 3.0,
             dashGapColor: Colors.transparent,
             dashGapRadius: 0.0,
-      
           ),
-          TotalLabel()
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: TotalLabel(),
+          ),
         ],
       ),
     );
-
   }
-
 }

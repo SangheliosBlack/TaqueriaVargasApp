@@ -30,11 +30,11 @@ class SaleTypeEntity {
     
     switch (code) {
       case 'STORE':
-        return FontAwesomeIcons.utensils;
+        return FontAwesomeIcons.utensils.data;
       case 'DELIVER':
-        return FontAwesomeIcons.motorcycle;
+        return FontAwesomeIcons.motorcycle.data;
       case 'TOGO':
-        return FontAwesomeIcons.personWalkingArrowRight;
+        return FontAwesomeIcons.personWalkingArrowRight.data;
       case 'PICK':
         return Icons.drive_eta;
       default:

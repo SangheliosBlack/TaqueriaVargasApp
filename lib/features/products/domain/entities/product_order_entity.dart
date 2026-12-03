@@ -1,19 +1,17 @@
-
 class ProductOrderEntity {
-
-  int id;
+  String id;
   int complements;
   int quantity;
 
-    ProductOrderEntity({
-        required this.id,
-        required this.complements,
-        required this.quantity,
-    });
+  ProductOrderEntity({
+    required this.id,
+    required this.complements,
+    required this.quantity,
+  });
 
-    Map<String, dynamic> toJson() => {
-        "id": id,
-        "complements": complements,
+  Map<String, dynamic> toJson() => {
+        "productId": id,
+        "note": "",
         "quantity": quantity,
-    };
+      };
 }

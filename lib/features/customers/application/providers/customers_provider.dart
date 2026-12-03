@@ -10,10 +10,8 @@ part 'customers_provider.g.dart';
 
 @Riverpod(keepAlive: true)
 class Customers extends _$Customers {
-
   @override
   CustomersState build() {
-
     fetchAllCustomers();
 
     return CustomersState();
@@ -22,81 +20,76 @@ class Customers extends _$Customers {
   CustomersUseCases get useCases => ref.read(useCasesCustomers);
 
   Future<void> fetchAllCustomers() async {
-
     final response = await useCases.fetchAllCustomers.execute();
 
-    if(response is DataSuccess){
+    if (response is DataSuccess) {
+      state = state.copyWith(isLoading: false, customerList: response.data);
+    } else {
+      state = state.copyWith(isLoading: false);
+    }
+  }
 
-      state = state.copyWith(
-        isLoading: false,
-        customerList: response.data
-      );
+  CustomerEntity? getClientByPhone({required String phone}) {
+    final CustomerEntity? client = state.customerList.values.firstWhereOrNull(
+      (client) => client.phone?.replaceAll(" ", "").trim() == phone,
+    );
 
+    if (client != null) {
+      ref.read(orderCartProvider.notifier).setClient(client: client);
+
+      return client;
+    } else {
+      ref.read(orderCartProvider.notifier).removeClient();
+
+      return null;
+    }
+  }
+
+  CustomerEntity? getClientByCode({required String code}) {
+    final normalizedCode = code.trim();
+    final client = state.customerList.values.firstWhereOrNull(
+      (customer) => customer.customerCode == normalizedCode,
+    );
+
+    if (client != null) {
+      ref.read(orderCartProvider.notifier).setClient(client: client);
+      return client;
     }
 
-  }
-
-CustomerEntity? getClientByPhone({required String phone}) {
-
-  final CustomerEntity? client = state.customerList.values.firstWhereOrNull(
-    (client) => client.phone?.replaceAll(" ", "").trim() == phone,
-  );
-
-  if(client != null) {
-
-    ref.read(orderCartProvider.notifier).setClient(client: client);
-
-    return client;
-
-  } else {
-
     ref.read(orderCartProvider.notifier).removeClient();
-
     return null;
-
   }
 
-}
+  CustomerEntity? getClientById({required String id}) {
+    final CustomerEntity? client = state.customerList[id];
 
-CustomerEntity? getClientById({required String id}) {
+    if (client != null) {
+      ref.read(orderCartProvider.notifier).setClient(client: client);
 
-  final CustomerEntity? client = state.customerList[id];
+      return client;
+    } else {
+      ref.read(orderCartProvider.notifier).removeClient();
 
-  if(client != null) {
-
-    ref.read(orderCartProvider.notifier).setClient(client: client);
-
-    return client;
-
-  } else {
-
-    ref.read(orderCartProvider.notifier).removeClient();
-
-    return null;
-
+      return null;
+    }
   }
-
-}
 
   void addClient({bool addInmediately = false}) async {
-
     final clientFormState = ref.read(clientFormProvider);
 
     final requestDto = CreateCustomerRequestDto(
-      fullName: clientFormState.name, 
-      phone: clientFormState.phone.replaceAll(" ", "").trim(), 
-      address: clientFormState.address, 
-      references: clientFormState.reference
-    );
+        fullName: clientFormState.name,
+        phone: clientFormState.phone.replaceAll(" ", "").trim(),
+        email: clientFormState.email.trim(),
+        address: clientFormState.address,
+        references: clientFormState.reference);
 
-    final response = await useCases.createCustomer.execute(requestDto: requestDto);
+    final response =
+        await useCases.createCustomer.execute(requestDto: requestDto);
 
-     if(response is DataSuccess){
-
-      if(addInmediately) {
-
+    if (response is DataSuccess) {
+      if (addInmediately) {
         ref.read(orderCartProvider.notifier).setClient(client: response.data!);
-
       }
 
       final updatedMap = Map<String, CustomerEntity>.from(state.customerList);
@@ -106,28 +99,47 @@ CustomerEntity? getClientById({required String id}) {
       state = state.copyWith(customerList: updatedMap);
 
       ref.read(clientFormProvider.notifier).resetForm();
-
     }
-
   }
 
   void removeClient({required CustomerEntity client}) {
-
     final updatedMap = Map<String, CustomerEntity>.from(state.customerList);
 
     updatedMap.remove(client.id.toString());
 
     state = state.copyWith(customerList: updatedMap);
-
   }
 
   void updateClient({required CustomerEntity client}) {
-
     final updatedMap = Map<String, CustomerEntity>.from(state.customerList);
 
     updatedMap[client.id.toString()] = client;
 
     state = state.copyWith(customerList: updatedMap);
+  }
 
+  Future<bool> editCustomer({
+    required CustomerEntity client,
+    required CreateCustomerRequestDto request,
+  }) async {
+    final response = await useCases.updateCustomer.execute(
+      id: client.id!,
+      request: request,
+    );
+    if (response is! DataSuccess || response.data == null) return false;
+    updateClient(client: response.data!);
+    return true;
+  }
+
+  Future<bool> deactivateCustomer({required CustomerEntity client}) async {
+    final response = await useCases.deactivateCustomer.execute(id: client.id!);
+    if (response is! DataSuccess || response.data != true) return false;
+    removeClient(client: client);
+    return true;
+  }
+
+  Future<DataState<CustomerOrdersResult>> fetchCustomerOrders(
+      {required String id}) {
+    return useCases.fetchCustomerOrders.execute(id: id);
   }
 }

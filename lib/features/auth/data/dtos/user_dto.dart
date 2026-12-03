@@ -4,16 +4,22 @@ import 'package:taqueria_vargas/features/auth/data/dtos/dtos.dart';
 
 class UserDTO {
 
-  final int id;
+  final String id;
   final String email;
   final String fullName;
   final String phone;
   final String? imgProfile;
   final List<RolesDto> roles;
-  final CompanyDto company;
+  final CompanyDto? company;
   final PosInfoDto? posInfo;
   final bool? isOpenToday;
-  final bool? isOpenPosStation;
+  final String role;
+  final List<String> permissions;
+  final bool online;
+  final String? fcmToken;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final DateTime? lastLoginDate;
 
   UserDTO({
     required this.id,
@@ -22,25 +28,56 @@ class UserDTO {
     required this.phone,
     required this. imgProfile,
     required this.roles,
-    required this.company,
+    this.company,
     required this.posInfo,
     required this.isOpenToday,
-    required this.isOpenPosStation
+    required this.role,
+    required this.permissions,
+    required this.online,
+    this.fcmToken,
+    this.createdAt,
+    this.updatedAt,
+    this.lastLoginDate,
   });
 
   factory UserDTO.fromJson(Map<String, dynamic> map) {
+    final legacyRoles = map['roles'];
+    final role = map['role']?.toString() ?? '';
 
     return UserDTO(
-      id: map['id'],
+      id: map['id'].toString(),
       email: map['email'],
-      fullName: map['full_name'],
+      fullName: (map['name'] ?? map['full_name'] ?? '').toString(),
       phone: map['phone'],
       imgProfile : map['img_profile'], 
-      roles: RolesDto.fromJsonList(map['roles']), 
-      company: CompanyDto.fromJson(map['company']), 
-      posInfo: map['pos'] != null ? PosInfoDto.fromJson(map['pos']) : null, 
+      roles: legacyRoles is List
+          ? RolesDto.fromJsonList(legacyRoles)
+          : role.isEmpty
+              ? const []
+              : [
+                  RolesDto(
+                    id: 0,
+                    code: role,
+                    description: role,
+                    saleTypes: const [],
+                  ),
+                ],
+      company: map['company'] is Map
+          ? CompanyDto.fromJson(Map<String, dynamic>.from(map['company']))
+          : null,
+      posInfo: map['pos'] is Map
+          ? PosInfoDto.fromJson(Map<String, dynamic>.from(map['pos']))
+          : null,
       isOpenToday: map['isOpenToday'] ?? false, 
-      isOpenPosStation: map['isOpenPosStation'] ?? false,
+      role: role,
+      permissions: (map['permissions'] as List? ?? const [])
+          .map((permission) => permission.toString())
+          .toList(),
+      online: map['online'] == true,
+      fcmToken: map['fcmToken']?.toString(),
+      createdAt: DateTime.tryParse(map['createdAt']?.toString() ?? ''),
+      updatedAt: DateTime.tryParse(map['updatedAt']?.toString() ?? ''),
+      lastLoginDate: DateTime.tryParse(map['last_login_date']?.toString() ?? ''),
     );
   }
 
@@ -48,7 +85,15 @@ class UserDTO {
     return {
       'id': id,
       'email': email,
-      'full_name': fullName,
+      'name': fullName,
+      'phone': phone,
+      'role': role,
+      'permissions': permissions,
+      'online': online,
+      'fcmToken': fcmToken,
+      'createdAt': createdAt?.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String(),
+      'last_login_date': lastLoginDate?.toIso8601String(),
     };
   }
 

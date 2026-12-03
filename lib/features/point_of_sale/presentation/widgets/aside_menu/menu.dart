@@ -15,15 +15,14 @@ import 'package:taqueria_vargas/features/reports/presentation/screens/reports_sc
 import 'package:taqueria_vargas/features/table_management/presentation/screens/table_management_screen.dart';
 
 class AsideMenu extends ConsumerWidget {
-
   const AsideMenu({super.key});
 
   @override
-  Widget build(BuildContext context,ref) {
-
+  Widget build(BuildContext context, ref) {
     final route = ref.watch(currentRouteProvider);
 
-    final isMenuOpen = ref.watch(pointOfSaleProvider.select((state) => state.isMenuOpen));
+    final isMenuOpen =
+        ref.watch(pointOfSaleProvider.select((state) => state.isMenuOpen));
 
     return Stack(
       children: [
@@ -44,94 +43,74 @@ class AsideMenu extends ConsumerWidget {
             children: [
               AvatarCompany(),
               Divider(
-                color: Colors.blueGrey.withValues(alpha: .15),
-                height: 30
-              ),
+                  color: Colors.blueGrey.withValues(alpha: .15), height: 30),
               AsideButton(
                 active: route == PoHomeScreen.path,
                 icon: BootstrapIcons.house,
                 path: PoHomeScreen.path,
-                onTap: (){
-        
+                onTap: () {
                   context.push(PoHomeScreen.path);
-        
-                }, 
-                label: 'Home', 
+                },
+                label: 'Punto de venta',
               ),
               AsideButton(
                 active: route == OrdersScreen.path,
-                icon: BootstrapIcons.graph_up,
+                icon: BootstrapIcons.receipt,
                 //hasAccess: user!.isCashier,
                 path: OrdersScreen.path,
-                onTap: (){
-        
+                onTap: () {
                   context.push(OrdersScreen.path);
-        
                 },
-                label: 'Ordenes', 
+                label: 'Ventas',
               ),
               AsideButton(
                 active: route == ClientsScreen.path,
                 icon: BootstrapIcons.people,
                 path: ClientsScreen.path,
-                onTap: (){
-        
+                onTap: () {
                   context.push(ClientsScreen.path);
-        
                 },
-                label: 'Clientes', 
+                label: 'Clientes',
               ),
               AsideButton(
                 active: route == EmployeesScreen.path,
                 icon: BootstrapIcons.person_vcard,
                 path: EmployeesScreen.path,
-                onTap: (){
-        
+                onTap: () {
                   context.push(EmployeesScreen.path);
-        
                 },
-                label: 'Empleados', 
+                label: 'Empleados',
               ),
               AsideButton(
                 active: route == ReportsScreen.path,
                 icon: BootstrapIcons.calendar2_date,
                 path: ReportsScreen.path,
-                onTap: (){
-        
+                onTap: () {
                   context.push(ReportsScreen.path);
-        
                 },
-                label: 'Turnos', 
+                label: 'Turnos',
               ),
-              /*
               AsideButton(
                 active: route == TableManagementScreen.path,
                 icon: BootstrapIcons.house_gear,
                 path: TableManagementScreen.path,
-                onTap: (){
-        
+                onTap: () {
                   context.push(TableManagementScreen.path);
-        
                 },
-                label: 'Mi espacio', 
+                label: 'Mi espacio',
               ),
-              */
               AsideButton(
                 active: route == OrdersAdminScreen.path,
                 icon: BootstrapIcons.book,
                 path: OrdersAdminScreen.path,
-                onTap: (){
-        
+                onTap: () {
                   context.push(OrdersAdminScreen.path);
-        
                 },
-                label: 'Mi negocio', 
+                label: 'Mi negocio',
               ),
               Spacer(),
               Divider(
-                color: Colors.blueGrey.withValues(alpha: .15),
-                height: 30
-              ),
+                  color: Colors.blueGrey.withValues(alpha: .15), height: 30),
               Column(
                 spacing: 8,
                 children: [
@@ -152,31 +131,28 @@ class AsideMenu extends ConsumerWidget {
             child: Column(
               children: [
                 Container(
-                  height: 40,
-                  width:  40,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(100),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: .2),
-                        blurRadius: 5,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.arrow_circle_right_rounded,
-                    size: 40,
-                  )
-                ),
+                    height: 40,
+                    width: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(100),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: .2),
+                          blurRadius: 5,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.arrow_circle_right_rounded,
+                      size: 40,
+                    )),
               ],
             ),
           ),
         ),
       ],
     );
-
   }
-
 }

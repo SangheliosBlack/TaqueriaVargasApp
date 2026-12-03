@@ -25,14 +25,6 @@ class OrderEditButton extends ConsumerWidget {
 
     return GestureDetector(
       onTap: () async {
-
-        MessageServiceImpl().showBottom(
-          context: context, 
-          title: order != null ? "Orden creada con exito!": 
-          errorMessage, message: order != null ? "Registro de ventas actulizado" :  "Verifica el estado de tu punto de venta" , 
-          backgroundColor: order != null ? AppTheme.primary : AppTheme.error
-        );
- 
         ref.read(orderCartProvider.notifier).setEditOrder(order: order);
 
         context.push(PoHomeScreen.path);

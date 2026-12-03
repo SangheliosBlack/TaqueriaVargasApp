@@ -1,54 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:taqueria_vargas/core/config/themes/main_theme.dart';
 
-class RowCellCreation extends StatefulWidget {
-
+class RowCellCreation extends StatelessWidget {
   final List<Widget> widgets;
 
   const RowCellCreation({
     super.key,
-    required this.widgets
+    required this.widgets,
   });
 
   @override
-  State<RowCellCreation> createState() => _RowCellCreationState();
-
-}
-
-class _RowCellCreationState extends State<RowCellCreation> {
-
-  bool hover = false;
-
-  @override
   Widget build(BuildContext context) {
-
-    return MouseRegion(
-       cursor: SystemMouseCursors.click,
-      onEnter: (e) {
-
-        setState(() {
-          hover = true;
-        });
-
-      },
-      onExit: (e) {
-
-        setState(() {
-          hover = false;
-        });
-        
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppTheme.primary.withValues(
-            alpha: hover ? .2 : 0 
-          )
-        ),
-        child: Row(
-          children: widget.widgets,
-        ),
-      ),
+    return Row(
+      children: widgets,
     );
-
   }
 }

@@ -10,10 +10,12 @@ class ClientDialogPhoneField extends ConsumerStatefulWidget {
   const ClientDialogPhoneField({super.key});
 
   @override
-  ConsumerState<ClientDialogPhoneField> createState() => _ClientDialogPhoneFieldState();
+  ConsumerState<ClientDialogPhoneField> createState() =>
+      _ClientDialogPhoneFieldState();
 }
 
-class _ClientDialogPhoneFieldState extends ConsumerState<ClientDialogPhoneField> {
+class _ClientDialogPhoneFieldState
+    extends ConsumerState<ClientDialogPhoneField> {
   late final TextEditingController _controller;
 
   @override
@@ -36,7 +38,7 @@ class _ClientDialogPhoneFieldState extends ConsumerState<ClientDialogPhoneField>
         if (next == null) {
           _controller.clear();
         } else {
-          _controller.text = formatPhoneNumber(next.phone ?? "" );
+          _controller.text = formatPhoneNumber(next.phone ?? "");
         }
       },
     );
@@ -44,7 +46,9 @@ class _ClientDialogPhoneFieldState extends ConsumerState<ClientDialogPhoneField>
     return TextField(
       controller: _controller,
       onChanged: (value) {
-        ref.read(clientFormProvider.notifier).updatePhone(value: value.replaceAll(' ', ''));
+        ref
+            .read(clientFormProvider.notifier)
+            .updatePhone(value: value.replaceAll(' ', ''));
       },
       keyboardType: TextInputType.phone,
       inputFormatters: [
@@ -87,8 +91,9 @@ class _ClientDialogPhoneFieldState extends ConsumerState<ClientDialogPhoneField>
           ),
         ),
         filled: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
-        fillColor:  Colors.white,        
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+        fillColor: Colors.white,
         border: OutlineInputBorder(
           borderSide: BorderSide(color: Colors.grey.withAlpha(50)),
           borderRadius: const BorderRadius.all(Radius.circular(10)),

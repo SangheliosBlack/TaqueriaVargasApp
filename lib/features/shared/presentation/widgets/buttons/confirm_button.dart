@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:taqueria_vargas/helpers/extensions.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ConfirmButton extends StatelessWidget {
@@ -7,31 +6,22 @@ class ConfirmButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return AnimatedContainer(
-      margin: EdgeInsets.only(
-        top: 40
-      ),
+      margin: EdgeInsets.only(top: 40),
       height: 50,
-      width: context.width,
+      width: double.infinity,
       duration: Duration(
         milliseconds: 400,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(100)
-      ),
+          color: Colors.white, borderRadius: BorderRadius.circular(100)),
       child: Center(
         child: Text(
           "Iniciar sesion",
           style: GoogleFonts.quicksand(
-            color: Colors.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w300
-          ),
+              color: Colors.black, fontSize: 20, fontWeight: FontWeight.w300),
         ),
       ),
     );
-
   }
 }

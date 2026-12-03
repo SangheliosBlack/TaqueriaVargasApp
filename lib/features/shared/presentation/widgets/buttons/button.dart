@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:taqueria_vargas/core/config/themes/main_theme.dart';
 
 class Button extends StatelessWidget {
-
   final double borderRadius;
   final Widget child;
   final Function() onTap;
@@ -25,9 +23,7 @@ class Button extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Container(
-      
       margin: margin,
       child: AnimatedOpacity(
         opacity: locked && locked ? .5 : 1,
@@ -38,41 +34,29 @@ class Button extends StatelessWidget {
           child: AnimatedContainer(
             height: 45,
             constraints: BoxConstraints(
-              maxWidth: double.infinity,
-              minWidth: double.infinity
-            ),
+                maxWidth: double.infinity, minWidth: double.infinity),
             duration: Duration(milliseconds: 300),
-            padding: EdgeInsets.symmetric(
-              vertical: 10,
-              horizontal: 15
-            ),
+            padding: EdgeInsets.symmetric(vertical: 10, horizontal: 15),
             decoration: BoxDecoration(
-              color: buttonColor,
-              borderRadius: BorderRadius.circular(borderRadius)
-            ),
+                color: buttonColor,
+                borderRadius: BorderRadius.circular(borderRadius)),
             child: AnimatedSwitcher(
               duration: Duration(milliseconds: 300),
               reverseDuration: Duration(milliseconds: 300),
               child: isLoading == true
-              ? SizedBox(
-                key: ValueKey('loading'),
-                height: 20,
-                width:  20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 1,
-                  )
-                )
-              : Center(
-                key: ValueKey('content'),
-                child: child
-              ),
+                  ? SizedBox(
+                      key: ValueKey('loading'),
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 1,
+                      ))
+                  : Center(child: child),
             ),
           ),
         ),
       ),
     );
-
   }
-
 }

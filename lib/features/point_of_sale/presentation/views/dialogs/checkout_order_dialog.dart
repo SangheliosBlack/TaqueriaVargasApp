@@ -9,21 +9,15 @@ import 'package:taqueria_vargas/features/point_of_sale/application/providers/ord
 import 'package:taqueria_vargas/features/point_of_sale/presentation/widgets/calculator/calculator.dart';
 
 class CheckoutOrderDialog extends ConsumerWidget {
-
   const CheckoutOrderDialog({super.key});
 
   @override
-  Widget build(BuildContext context,ref) {
-
+  Widget build(BuildContext context, ref) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.only(
-          bottom: 20,
-          left: 20,
-          right: 20,
-          top: 30
-        ),
+        padding:
+            const EdgeInsets.only(bottom: 20, left: 20, right: 20, top: 30),
         color: Colors.white,
         width: 450,
         child: Stack(
@@ -52,42 +46,35 @@ class CheckoutOrderDialog extends ConsumerWidget {
                 ),
                 Expanded(
                   child: CalculatorGrid(
-                    onPressed: (String value ) async { 
-                          
-                      if(value == "C") {
-                          
-                        ref.read(enterAmountProvider.notifier).deleteLastDigit();
-                          
+                    onPressed: (String value) async {
+                      if (value == "C") {
+                        ref
+                            .read(enterAmountProvider.notifier)
+                            .deleteLastDigit();
+
                         return;
-                        
                       }
 
-                      if(value == "O"){
+                      if (value == "O") {
+                        final orderCreated = await ref
+                            .read(ordersProvider.notifier)
+                            .createOrder();
 
-                        final OrderEntity? order = await ref.read(ordersProvider.notifier).createOrder();
-
-                        final isConnected = ref.watch(printerConnectionProvider);
-
-                        if(isConnected) {
-
-                          await ref.read(printerServiceProvider).printReceipt(order: order!);
-
+                        if (orderCreated) {
+                          ref.read(orderCartProvider.notifier).cleanOrder();
+                          ref
+                              .read(enterAmountProvider.notifier)
+                              .updateAmount(amount: 0);
+                          ref.read(orderCartProvider.notifier).removeClient();
+                          Navigator.of(context).pop(true);
                         }
 
-                        ref.read(orderCartProvider.notifier).cleanOrder();
-
-                        ref.read(enterAmountProvider.notifier).updateAmount(amount: 0);
-
-                        ref.read(orderCartProvider.notifier).removeClient();
-
-                        Navigator.of(context).pop(true);
-
                         return;
-
                       }
-                      
-                      ref.read(enterAmountProvider.notifier).updateAmount(amount: double.parse(value));
-                  
+
+                      ref
+                          .read(enterAmountProvider.notifier)
+                          .updateAmount(amount: double.parse(value));
                     },
                   ),
                 ),
@@ -108,21 +95,22 @@ class CheckoutOrderDialog extends ConsumerWidget {
             */
               ],
             ),
-             Positioned(
+            Positioned(
               right: -5,
               top: 0,
-               child: FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).pop(false);
-                  },
-                  label: Icon(Icons.close), 
-                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.grey[200],
-                    foregroundColor: Colors.black,
-                    shape: CircleBorder(),
-                    padding: EdgeInsets.all(12),
-                  ),),
-             )
+              child: FilledButton.icon(
+                onPressed: () {
+                  Navigator.of(context).pop(false);
+                },
+                label: Icon(Icons.close),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.grey[200],
+                  foregroundColor: Colors.black,
+                  shape: CircleBorder(),
+                  padding: EdgeInsets.all(12),
+                ),
+              ),
+            )
           ],
         ),
       ),

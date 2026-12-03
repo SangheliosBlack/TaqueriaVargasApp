@@ -6,56 +6,53 @@ part 'authentication_service_provider.g.dart';
 
 @riverpod
 class AuthenticationServiceNotifier extends _$AuthenticationServiceNotifier {
-
   late LocalStorageServiceImpl _localStorage;
 
-   @override
+  @override
   AuthenticationServiceState build() {
-
     _localStorage = LocalStorageServiceImpl();
 
     return AuthenticationServiceState(status: AuthenticationStatus.checking);
-
   }
 
   Future<AuthenticationStatus> checkAuthenticationStatus() async {
-
-    final isAuthenticated = await _localStorage.getValue(key: LocalStorageKeys.ACCESS_TOKEN);
+    final isAuthenticated =
+        await _localStorage.getValue(key: LocalStorageKeys.ACCESS_TOKEN);
 
     if (isAuthenticated != null && isAuthenticated.isNotEmpty) {
+      try {
+        await ref.read(authProvider.notifier).loadUser();
 
-      await ref.read(authProvider.notifier).loadUser();
+        state = state.copyWith(
+          status: AuthenticationStatus.authenticated,
+          token: isAuthenticated,
+        );
 
-      state = state.copyWith(status: AuthenticationStatus.authenticated, token: isAuthenticated);
-
-      return AuthenticationStatus.authenticated;
-
+        return AuthenticationStatus.authenticated;
+      } catch (_) {
+        await logout();
+        return AuthenticationStatus.notAuthenticated;
+      }
     } else {
-
       state = state.copyWith(status: AuthenticationStatus.notAuthenticated);
 
       return AuthenticationStatus.notAuthenticated;
-
     }
-
   }
 
   Future<void> authenticate(String token) async {
-
     await _localStorage.setValue(
-      key: LocalStorageKeys.ACCESS_TOKEN, 
-      value: token
-    );
-    
-    state = state.copyWith(status: AuthenticationStatus.authenticated, token: token);
+        key: LocalStorageKeys.ACCESS_TOKEN, value: token);
 
+    state = state.copyWith(
+        status: AuthenticationStatus.authenticated, token: token);
   }
 
   Future<void> logout() async {
-
     await _localStorage.deleteValue(key: LocalStorageKeys.ACCESS_TOKEN);
-    
-    state = state.copyWith(status: AuthenticationStatus.notAuthenticated, token: null);
-    
+    await _localStorage.deleteValue(key: LocalStorageKeys.REFRESH_TOKEN);
+
+    state = state.copyWith(
+        status: AuthenticationStatus.notAuthenticated, token: null);
   }
 }

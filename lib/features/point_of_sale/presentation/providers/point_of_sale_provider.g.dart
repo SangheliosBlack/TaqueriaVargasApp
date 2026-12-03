@@ -6,7 +6,7 @@ part of 'point_of_sale_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$pointOfSaleHash() => r'4b025e3aa103a2f39396a711ecdc7ebcbe108b45';
+String _$pointOfSaleHash() => r'8aae7f3b5bca2fd65740c729f0082fb9b5e27931';
 
 /// See also [PointOfSale].
 @ProviderFor(PointOfSale)
@@ -22,4 +22,4 @@ final pointOfSaleProvider =
 
 typedef _$PointOfSale = Notifier<PointOfSaleState>;
 // ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

@@ -100,7 +100,7 @@ class CurrentTurnEndDate extends ConsumerWidget {
               child: SizedBox(
                     height: 30,
                     child: Icon(
-                      FontAwesomeIcons.flagCheckered,
+                      FontAwesomeIcons.flagCheckered.data,
                       size: 17,
                       color: Color.fromRGBO(211,121,119,1)
                     ),

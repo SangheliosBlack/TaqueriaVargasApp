@@ -7,7 +7,7 @@ import 'package:taqueria_vargas/features/point_of_sale/application/providers/ord
 
 class ProductAddedIndicator extends ConsumerWidget {
 
-  final int productId;
+  final String productId;
 
   const ProductAddedIndicator({
     super.key,
@@ -46,14 +46,14 @@ class ProductAddedIndicator extends ConsumerWidget {
                 "${quantityProductCart.toString()} x",
                 style: GoogleFonts.poppins(
                   color: Colors.white,
-                  fontSize: 12,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold
                 ),
               ),
               Icon(
                 BootstrapIcons.basket,
                 color: Colors.white,
-                size: 15,
+                size: 18,
               ),
             ],
           ),

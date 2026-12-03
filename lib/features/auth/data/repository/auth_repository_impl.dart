@@ -28,6 +28,12 @@ class AuthRepositoryImpl implements AuthRepository {
         await localDataSource.saveToken(token: responseToEntity.accessToken!);
       }
 
+      if (responseToEntity.refreshToken != null) {
+        await localDataSource.saveRefreshToken(
+          token: responseToEntity.refreshToken!,
+        );
+      }
+
       await localDataSource.saveUser(responseToEntity.user);
 
       return DataSuccess(responseToEntity);
@@ -49,6 +55,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
       if (responseToEntity.accessToken != null) {
         await localDataSource.saveToken(token: responseToEntity.accessToken!);
+      }
+
+      if (responseToEntity.refreshToken != null) {
+        await localDataSource.saveRefreshToken(
+          token: responseToEntity.refreshToken!,
+        );
       }
 
       await localDataSource.saveUser(responseToEntity.user);

@@ -7,14 +7,13 @@ import 'package:taqueria_vargas/features/orders/domain/entities/order/order_enti
 import 'package:taqueria_vargas/features/orders/domain/entities/sales_state.dart';
 import 'package:taqueria_vargas/features/point_of_sale/application/providers/order_cart/order_cart_provider.dart';
 import 'package:taqueria_vargas/features/point_of_sale/application/providers/order_cart/order_cart_state.dart';
+import 'package:taqueria_vargas/features/shared/presentation/providers/cool_data_table.dart/cool_data_table_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'orders_provider.g.dart';
 
 @Riverpod(keepAlive: true)
-
-class Orders extends _$Orders{
-
+class Orders extends _$Orders {
   @override
   OrdersState build() => OrdersState();
 
@@ -22,99 +21,179 @@ class Orders extends _$Orders{
   AuthState get userState => ref.read(authProvider);
   OrderCartState get orderCartState => ref.read(orderCartProvider);
 
-  Future<void> fetchAllOrders() async {
+  String? _sortField(int? columnIndex) {
+    switch (columnIndex) {
+      case 0:
+        return 'folio';
+      case 4:
+        return 'total';
+      case 7:
+        return 'createdAt';
+      default:
+        return null;
+    }
+  }
 
-    await Future.delayed(const Duration(milliseconds: 500));
+  Future<void> fetchAllOrders(
+      {int page = 1, int limit = 20, String? status}) async {
+    state = state.copyWith(isLoading: true);
+    final table = ref.read(coolDataTableProvider);
+    final response = await useCases.repository.fetchOrderSummaries(
+      page: page,
+      limit: limit,
+      search: table.searchText,
+      sortBy: _sortField(table.sortColumnIndex),
+      sortAscending: table.sortAscending,
+      status: status,
+    );
 
-    final response = await useCases.fetchAllOrders.execute();
-
-    if(response is DataSuccess){
-
+    if (response is DataSuccess) {
       state = state.copyWith(
-        orderList: response.data,
+        orderSummaries: response.data!.$1,
+        totalDocuments: response.data!.$2,
       );
-
     }
 
     state = state.copyWith(isLoading: false);
-
   }
 
-    Future<void> refresFetchAllOrders() async {
-
+  Future<void> refresFetchAllOrders(
+      {int page = 1, int limit = 20, String? status}) async {
     state = state.copyWith(isLoading: true);
 
-    await Future.delayed(const Duration(milliseconds: 500));
+    final table = ref.read(coolDataTableProvider);
+    final response = await useCases.repository.fetchOrderSummaries(
+      page: page,
+      limit: limit,
+      search: table.searchText,
+      sortBy: _sortField(table.sortColumnIndex),
+      sortAscending: table.sortAscending,
+      status: status,
+    );
 
-    final response = await useCases.fetchAllOrders.execute();
-
-    if(response is DataSuccess){
-
+    if (response is DataSuccess) {
       state = state.copyWith(
-        orderList: response.data,
+        orderSummaries: response.data!.$1,
+        totalDocuments: response.data!.$2,
       );
-
     }
 
     state = state.copyWith(isLoading: false);
-
   }
-  
-  Future<({OrderEntity? order, String error})> searchOrderById({required String id}) async {
 
+  Future<OrderEntity?> fetchOrderById(String id) async {
+    final orderId = int.tryParse(id);
+    if (orderId == null) return null;
+
+    final cachedOrder = state.orderList[orderId];
+    if (cachedOrder != null) return cachedOrder;
+
+    final response = await useCases.repository.fetchAllOrders();
+    if (response is! DataSuccess || response.data == null) return null;
+
+    state = state.copyWith(orderList: response.data!);
+    return response.data![orderId];
+  }
+
+  Future<({OrderEntity? order, String error})> searchOrderById(
+      {required String id}) async {
     final parsedId = int.tryParse(id);
 
-      if (parsedId == null) return (order: null, error: 'El código escaneado no es un número válido.');
+    if (parsedId == null) {
+      return (
+        order: null,
+        error: 'El código escaneado no es un número válido.'
+      );
+    }
 
-      final order = state.orderList[parsedId];
+    final order = state.orderList[parsedId];
 
-      if (order != null) return (order: order, error: '');
+    if (order != null) return (order: order, error: '');
 
-      return (order: null, error: 'No se encontró ninguna orden registrada con ese código.');
-
+    return (
+      order: null,
+      error: 'No se encontró ninguna orden registrada con ese código.'
+    );
   }
 
-
-  Future<OrderEntity?> createOrder() async{
-
+  Future<bool> createOrder() async {
     state = state.copyWith(isLoading: true, errorMessage: '');
 
-    await Future.delayed(const Duration(seconds: 1));
-
     final requestDto = CreateOrderRequestEntity(
-      posStationId: userState.user!.posInfo!.id, 
-      typeSaleId: orderCartState.selectedSaleTypeId != 0 ? orderCartState.selectedSaleTypeId : userState.user!.roles.first.saleTypes.first.id, 
-      products: orderCartState.productListToOrder, 
-      customerId: orderCartState.clientSelected?.id, 
-      note: orderCartState.note
-    );
+        customerId: orderCartState.clientSelected?.id.toString(),
+        items: orderCartState.productListToOrder,
+        note: orderCartState.note);
 
     final response = await useCases.createOrder(request: requestDto);
 
-    if(response is DataSuccess){
-
-      final updateMap = <int, OrderEntity>{};
-      
-      updateMap[response.data!.id] = response.data!;
-      
-      updateMap.addAll(state.orderList); 
-
-      state = state.copyWith(orderList: updateMap,isLoading: false);
-
-      return response.data;
-
-    }else{
-
+    if (response is DataSuccess) {
+      state = state.copyWith(isLoading: false);
+      return true;
+    } else {
       state = state.copyWith(
-        errorMessage: response.error!.message,
-        isLoading: false
-      );
+          errorMessage: response.error!.message, isLoading: false);
 
-      return null;
-
+      return false;
     }
-
-
   }
 
+  Future<bool> createPointOrder() async {
+    state = state.copyWith(isLoading: true, errorMessage: '');
+
+    final request = CreateOrderRequestEntity(
+      customerId: orderCartState.clientSelected?.id.toString(),
+      items: orderCartState.productListToOrder,
+      note: orderCartState.note,
+    );
+    final orderResponse = await useCases.createOrder(request: request);
+    if (orderResponse is! DataSuccess || orderResponse.data == null) {
+      state = state.copyWith(
+        errorMessage:
+            orderResponse.error?.message ?? 'No fue posible crear la orden.',
+        isLoading: false,
+      );
+      return false;
+    }
+
+    final startResponse = await useCases.repository.startPointPayment(
+      orderId: orderResponse.data!,
+    );
+    if (startResponse is! DataSuccess || startResponse.data == null) {
+      state = state.copyWith(
+        errorMessage: startResponse.error?.message ??
+            'No fue posible enviar la orden a Point.',
+        isLoading: false,
+      );
+      return false;
+    }
+
+    var payment = startResponse.data!;
+    for (var attempt = 0; attempt < 30 && !payment.isFinal; attempt++) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      final statusResponse = await useCases.repository.getPointPaymentStatus(
+        orderId: orderResponse.data!,
+      );
+      if (statusResponse is! DataSuccess || statusResponse.data == null) {
+        state = state.copyWith(
+          errorMessage: statusResponse.error?.message ??
+              'No fue posible consultar el estado de Point.',
+          isLoading: false,
+        );
+        return false;
+      }
+      payment = statusResponse.data!;
+    }
+
+    if (!payment.isPaid) {
+      state = state.copyWith(
+        errorMessage: payment.pointStatusDetail ??
+            'El pago no fue aprobado por la terminal.',
+        isLoading: false,
+      );
+      return false;
+    }
+
+    state = state.copyWith(isLoading: false);
+    return true;
+  }
 }

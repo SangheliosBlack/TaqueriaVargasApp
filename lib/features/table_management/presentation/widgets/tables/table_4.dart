@@ -6,12 +6,10 @@ import 'dart:math' as math;
 import 'package:taqueria_vargas/core/config/themes/main_theme.dart';
 
 class Table4 extends StatelessWidget {
-
   const Table4({super.key});
 
   @override
   Widget build(BuildContext context) {
-
     return Stack(
       children: [
         Positioned.fill(
@@ -25,10 +23,9 @@ class Table4 extends StatelessWidget {
                     borderRadius: BorderRadius.circular(5),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: .1),
-                        blurRadius: 10,
-                        spreadRadius: 10
-                      )
+                          color: AppTheme.primary.withValues(alpha: .1),
+                          blurRadius: 10,
+                          spreadRadius: 10)
                     ],
                   ),
                   width: 33,
@@ -47,16 +44,14 @@ class Table4 extends StatelessWidget {
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: AppTheme.primary,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: .1),
-                        blurRadius: 10,
-                        spreadRadius: 10
-                      )
-                    ],
-                    borderRadius: BorderRadius.circular(5)
-                  ),
+                      color: AppTheme.primary,
+                      boxShadow: [
+                        BoxShadow(
+                            color: AppTheme.primary.withValues(alpha: .1),
+                            blurRadius: 10,
+                            spreadRadius: 10)
+                      ],
+                      borderRadius: BorderRadius.circular(5)),
                   width: 33,
                   height: 33,
                 ),
@@ -77,10 +72,9 @@ class Table4 extends StatelessWidget {
                     borderRadius: BorderRadius.circular(5),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: .1),
-                        blurRadius: 10,
-                        spreadRadius: 10
-                      )
+                          color: AppTheme.primary.withValues(alpha: .1),
+                          blurRadius: 10,
+                          spreadRadius: 10)
                     ],
                   ),
                   width: 33,
@@ -103,10 +97,9 @@ class Table4 extends StatelessWidget {
                     borderRadius: BorderRadius.circular(5),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: .1),
-                        blurRadius: 10,
-                        spreadRadius: 10
-                      )
+                          color: AppTheme.primary.withValues(alpha: .1),
+                          blurRadius: 10,
+                          spreadRadius: 10)
                     ],
                   ),
                   width: 33,
@@ -121,15 +114,14 @@ class Table4 extends StatelessWidget {
           child: Container(
             margin: EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color.fromRGBO(151,176,248, 1),
+              color: const Color.fromRGBO(151, 176, 248, 1),
               borderRadius: BorderRadius.circular(10),
               boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: .1),
-                        blurRadius: 10,
-                        spreadRadius: 10
-                      )
-                    ],
+                BoxShadow(
+                    color: AppTheme.primary.withValues(alpha: .1),
+                    blurRadius: 10,
+                    spreadRadius: 10)
+              ],
             ),
             width: 100,
             height: 100,
@@ -143,19 +135,16 @@ class Table4 extends StatelessWidget {
               Container(
                 margin: EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.primary,
-                  shape: BoxShape.circle
-                ),
+                    color: AppTheme.primary, shape: BoxShape.circle),
                 width: 50,
                 height: 50,
                 child: Center(
                   child: Text(
                     "101",
                     style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold
-                    ),
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -164,7 +153,5 @@ class Table4 extends StatelessWidget {
         ),
       ],
     );
-
   }
-
 }

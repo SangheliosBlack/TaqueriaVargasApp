@@ -9,27 +9,21 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ClientsDialogButtons extends ConsumerWidget {
-
-  const ClientsDialogButtons({super.key,});
+  const ClientsDialogButtons({
+    super.key,
+  });
 
   @override
-  Widget build(BuildContext context,ref) {
-    
+  Widget build(BuildContext context, ref) {
     final bool formStatusIsValid = ref.watch(clientFormProvider).isValid;
 
     final clientSelected = ref.watch(orderCartProvider).clientSelected;
-    
+
     return Container(
-      padding: EdgeInsets.symmetric(
-        vertical: 15,horizontal: 20
-      ),
+      padding: EdgeInsets.symmetric(vertical: 15, horizontal: 20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(20)
-        ),
-        
-        color: Colors.white
-      ),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+          color: Colors.white),
       child: Row(
         spacing: 15,
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -39,11 +33,9 @@ class ClientsDialogButtons extends ConsumerWidget {
             color: Colors.transparent,
             title: 'Cancelar',
             onTap: () {
-
               ref.read(orderCartProvider.notifier).removeClient();
 
               Navigator.pop(context);
-              
             },
             textStyle: GoogleFonts.quicksand(
               color: Colors.black,
@@ -52,7 +44,9 @@ class ClientsDialogButtons extends ConsumerWidget {
             ),
           ),
           SbButton(
-            color: formStatusIsValid || clientSelected != null ?  AppTheme.primary: Colors.grey,
+            color: formStatusIsValid || clientSelected != null
+                ? AppTheme.primary
+                : Colors.grey,
             borderRadius: BorderRadius.circular(50),
             textStyle: GoogleFonts.quicksand(
               color: Colors.white,
@@ -60,18 +54,18 @@ class ClientsDialogButtons extends ConsumerWidget {
               fontSize: 13.0,
             ),
             title: clientSelected != null ? "Agregar a la orden" : 'Guardar',
-            onTap: formStatusIsValid || clientSelected != null ? () { 
+            onTap: formStatusIsValid || clientSelected != null
+                ? () {
+                    ref
+                        .read(customersProvider.notifier)
+                        .addClient(addInmediately: true);
 
-              ref.read(customersProvider.notifier).addClient(addInmediately: true);
-
-              context.pop();
-
-            } : null, 
+                    context.pop();
+                  }
+                : null,
           )
         ],
       ),
     );
-
   }
-
 }

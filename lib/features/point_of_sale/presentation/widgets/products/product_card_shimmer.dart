@@ -57,7 +57,7 @@ class ProductCardShimmer extends StatelessWidget {
                       ),
                     )
                   ),
-                  ProductAddedIndicator(productId: 0),
+                  ProductAddedIndicator(productId: ''),
                   Positioned(
                     bottom: 15,
                     left: 10,

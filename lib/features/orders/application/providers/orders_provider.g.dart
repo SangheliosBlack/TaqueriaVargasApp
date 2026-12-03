@@ -6,7 +6,7 @@ part of 'orders_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$ordersHash() => r'71fa4c0247e08be179ae572b4c069c124210ef1b';
+String _$ordersHash() => r'e45f5e7d18b1785502913d927c24bc915158ef17';
 
 /// See also [Orders].
 @ProviderFor(Orders)
@@ -21,4 +21,4 @@ final ordersProvider = NotifierProvider<Orders, OrdersState>.internal(
 
 typedef _$Orders = Notifier<OrdersState>;
 // ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

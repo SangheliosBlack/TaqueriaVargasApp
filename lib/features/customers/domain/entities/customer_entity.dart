@@ -3,25 +3,28 @@ import 'package:meta/meta.dart';
 
 @immutable
 class CustomerEntity extends Mappable {
-  
-  final int? id;
+  final String? id;
   final String? fullName;
   final String? phone;
+  final String? email;
+  final String? customerCode;
   final String? address;
   final String? references;
+  final int loyaltyPoints;
   final DateTime? createdAt;
 
-  CustomerEntity({
-    this.id,
-    this.fullName,
-    this.phone,
-    this.address,
-    this.references,
-    this.createdAt
-  });
+  CustomerEntity(
+      {this.id,
+      this.fullName,
+      this.phone,
+      this.email,
+      this.customerCode,
+      this.address,
+      this.references,
+      this.loyaltyPoints = 0,
+      this.createdAt});
 
   String get formattedPhone {
-
     final sanitizedPhone = phone?.replaceAll(' ', '') ?? "";
 
     final buffer = StringBuffer();
@@ -33,22 +36,23 @@ class CustomerEntity extends Mappable {
       buffer.write(' - ');
       buffer.write(sanitizedPhone.substring(6));
     } else {
-      buffer.write(sanitizedPhone); 
+      buffer.write(sanitizedPhone);
     }
     return buffer.toString();
-
   }
-  
+
   @override
   Map<String, dynamic> toMap() {
     return {
-    'id': id,
-    'full_name': fullName,
-    'phone': phone,
-    'address': address,
-    'reference': references,
-    'created_at': createdAt?.toIso8601String(),
+      'id': id,
+      'full_name': fullName,
+      'phone': phone,
+      'email': email,
+      'customer_code': customerCode,
+      'address': address,
+      'reference': references,
+      'loyalty_points': loyaltyPoints,
+      'created_at': createdAt?.toIso8601String(),
     };
   }
-
 }

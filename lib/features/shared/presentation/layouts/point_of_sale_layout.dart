@@ -6,17 +6,12 @@ import 'package:taqueria_vargas/features/point_of_sale/presentation/widgets/widg
 import 'package:taqueria_vargas/helpers/extensions.dart';
 
 class PointOfSaleLayout extends ConsumerWidget {
-
   final Widget child;
 
-  const PointOfSaleLayout({
-    super.key,
-    required this.child
-  });
+  const PointOfSaleLayout({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context,ref) {
-
+  Widget build(BuildContext context, ref) {
     final scaffoldKey = ref.read(scaffoldKeyProvider);
 
     return Container(
@@ -26,18 +21,13 @@ class PointOfSaleLayout extends ConsumerWidget {
         bottom: false,
         child: Scaffold(
           key: scaffoldKey,
-        
           backgroundColor: AppTheme.backgroundColor,
           body: SingleChildScrollView(
             child: SizedBox(
               height: context.height - MediaQuery.of(context).padding.top,
               child: Container(
-                padding: EdgeInsets.only(
-                  top: 15,
-                  left: 15,
-                  right: 15,
-                  bottom: 15
-                ),
+                padding:
+                    EdgeInsets.only(top: 15, left: 15, right: 15, bottom: 15),
                 child: Row(
                   children: [
                     AsideMenu(),
@@ -49,7 +39,7 @@ class PointOfSaleLayout extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    ],
+                  ],
                 ),
               ),
             ),
@@ -57,7 +47,5 @@ class PointOfSaleLayout extends ConsumerWidget {
         ),
       ),
     );
-
   }
-
 }

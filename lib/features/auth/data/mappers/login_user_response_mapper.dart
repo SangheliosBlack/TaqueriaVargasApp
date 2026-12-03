@@ -7,20 +7,20 @@ class AuthResponseMapper {
 
   final UserEntity user;
   final String? accessToken;
-  final bool isOpenPOS;
+  final String? refreshToken;
 
 
   AuthResponseMapper({
     required this.user,
     this.accessToken,
-    required this.isOpenPOS
+    this.refreshToken,
   });
 
   static AuthUserEntity toLoginUserEntity(UserLoginResponseDTO dto) {
     return AuthUserEntity(
       user: UserMapper.toEntity(dto.user),
       accessToken: dto.accessToken, 
-      isOpenPosStation: dto.isOpenPOS,
+      refreshToken: dto.refreshToken,
     );
   }
 

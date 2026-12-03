@@ -10,81 +10,64 @@ import 'package:taqueria_vargas/features/customers/presentation/screens/new_clie
 import 'package:taqueria_vargas/features/point_of_sale/application/providers/order_cart/order_cart_provider.dart';
 
 class SelectClientAvatar extends ConsumerWidget {
-
   const SelectClientAvatar({super.key});
 
   @override
-  Widget build(BuildContext context,ref) {
-
+  Widget build(BuildContext context, ref) {
     final clientState = ref.watch(orderCartProvider);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final selectorWidth = screenWidth < 500 ? screenWidth - 100.0 : 220.0;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: 240,
-          child: Container(
-            margin: EdgeInsets.only(
-              bottom: 10,
-              left: 10,
-              right: 10,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                AnimatedOpacity(
-                opacity: clientState.selectedSaleTypeId != 6 ? 1 : 0,
-                duration: Durations.medium1,
-                  child: GestureDetector(
-                    onTap: clientState.selectedSaleTypeId != 6 ? (){
-                        
+    return Container(
+      color: Colors.white,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: selectorWidth,
+            child: Container(
+              margin: EdgeInsets.only(
+                bottom: 10,
+                left: 10,
+                right: 10,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  GestureDetector(
+                    onTap: () {
                       if (clientState.clientSelected == null) {
-                        
                         context.pushNamed(AddNewClientScreen.path);
-                        
                       } else {
-                        
-                        ref.read(customersProvider.notifier).getClientByPhone(phone: "");
-                        
+                        ref
+                            .read(customersProvider.notifier)
+                            .getClientByPhone(phone: "");
                       }
-                        
-                    } : null,
+                    },
                     behavior: HitTestBehavior.translucent,
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
                         AnimatedContainer(
                           duration: Duration(milliseconds: 300),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: clientState.clientSelected == null 
-                                  ? AppTheme.primary.withValues(alpha: 0.2) 
-                                  : AppTheme.primary.withValues(alpha: 0.3),
-                              width: 1,
-                            ),
-                           
                           ),
-                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           child: Row(
                             children: [
                               Container(
                                 decoration: BoxDecoration(
-                                  color: clientState.clientSelected == null 
-                                      ? AppTheme.primary.withValues(alpha: .1) 
-                                      : Colors.green.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                padding: EdgeInsets.all(6),
                                 child: Icon(
-                                  clientState.clientSelected != null 
-                                      ? BootstrapIcons.person_check 
+                                  clientState.clientSelected != null
+                                      ? BootstrapIcons.person_check
                                       : BootstrapIcons.person_plus,
-                                  color: clientState.clientSelected == null 
-                                      ? AppTheme.primary 
+                                  color: clientState.clientSelected == null
+                                      ? AppTheme.primary
                                       : Colors.green.shade700,
                                   size: 16,
                                 ),
@@ -96,34 +79,40 @@ class SelectClientAvatar extends ConsumerWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      clientState.clientSelected?.fullName ?? "Seleccionar cliente",
+                                      clientState.clientSelected?.fullName ??
+                                          "Seleccionar cliente",
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.poppins(
                                         color: AppTheme.primary,
-                                        fontSize: clientState.clientSelected != null ? 13 : 12,
+                                        fontSize:
+                                            clientState.clientSelected != null
+                                                ? 13
+                                                : 12,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
-                                    if (clientState.clientSelected != null) ...
-                                    [
+                                    if (clientState.clientSelected != null) ...[
                                       SizedBox(height: 2),
                                       Row(
-                                      children: [
-                                        Icon(
-                                        BootstrapIcons.telephone,
-                                        color: AppTheme.primary.withValues(alpha: 0.7),
-                                        size: 12,
-                                        ),
-                                        SizedBox(width: 4),
-                                        Text(
-                                        clientState.clientSelected!.phone ?? "",
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black.withValues(alpha: .6),
-                                          fontSize: 10,
-                                        ),
-                                        ),
-                                      ],
+                                        children: [
+                                          Icon(
+                                            BootstrapIcons.telephone,
+                                            color: AppTheme.primary
+                                                .withValues(alpha: 0.7),
+                                            size: 12,
+                                          ),
+                                          SizedBox(width: 4),
+                                          Text(
+                                            clientState.clientSelected!.phone ??
+                                                "",
+                                            overflow: TextOverflow.ellipsis,
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black
+                                                  .withValues(alpha: .6),
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ],
@@ -133,7 +122,8 @@ class SelectClientAvatar extends ConsumerWidget {
                               if (clientState.clientSelected == null)
                                 Icon(
                                   BootstrapIcons.chevron_right,
-                                  color: AppTheme.primary.withValues(alpha: 0.5),
+                                  color:
+                                      AppTheme.primary.withValues(alpha: 0.5),
                                   size: 14,
                                 ),
                             ],
@@ -146,25 +136,19 @@ class SelectClientAvatar extends ConsumerWidget {
                             right: -10,
                             child: GestureDetector(
                               onTap: () {
-                                ref.read(customersProvider.notifier).getClientByPhone(phone: "");
+                                ref
+                                    .read(customersProvider.notifier)
+                                    .getClientByPhone(phone: "");
                               },
                               child: Container(
                                 width: 28,
                                 height: 28,
                                 decoration: BoxDecoration(
-                                  color: Colors.red.shade500,
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: Colors.white,
                                     width: 2.5,
                                   ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.red.withValues(alpha: 0.4),
-                                      blurRadius: 8,
-                                      offset: Offset(0, 3),
-                                    ),
-                                  ],
                                 ),
                                 child: Icon(
                                   BootstrapIcons.x,
@@ -177,14 +161,12 @@ class SelectClientAvatar extends ConsumerWidget {
                       ],
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
-
   }
-
 }

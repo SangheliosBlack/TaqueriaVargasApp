@@ -6,7 +6,7 @@ part of 'auth_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$authHash() => r'4015542198ec36566491d02c326b24c81d9ccb96';
+String _$authHash() => r'f6f978fcbf094e29caae990208ee5f17d09c9ad3';
 
 /// See also [Auth].
 @ProviderFor(Auth)
@@ -21,4 +21,4 @@ final authProvider = NotifierProvider<Auth, AuthState>.internal(
 
 typedef _$Auth = Notifier<AuthState>;
 // ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

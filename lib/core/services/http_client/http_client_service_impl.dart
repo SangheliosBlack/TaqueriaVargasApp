@@ -8,18 +8,17 @@ import '../local_storage/local_storage_service.dart';
 import 'http_client.dart';
 
 class HttpClientServiceImpl extends HttpClientService {
-
   late final Dio _dio;
 
   final Ref<HttpClientService> ref;
 
   final LocalStorageService localStorageService;
 
-  HttpClientServiceImpl({required this.localStorageService, required this.ref}) {
-    
+  HttpClientServiceImpl(
+      {required this.localStorageService, required this.ref}) {
     _dio = Dio(
       BaseOptions(
-        baseUrl: '${Environments.PATH_URL}/api/${Environments.API_VERSION}/${Environments.ENVIROMENT}',
+        baseUrl: '${Environments.PATH_URL}/api',
         connectTimeout: const Duration(seconds: 5),
         receiveTimeout: const Duration(seconds: 5),
         sendTimeout: const Duration(seconds: 5),
@@ -27,92 +26,78 @@ class HttpClientServiceImpl extends HttpClientService {
     );
 
     _dio.interceptors.clear();
-    _dio.interceptors.add(HttpClientInterceptor(localStorageService: localStorageService));
-    
+    _dio.interceptors
+        .add(HttpClientInterceptor(localStorageService: localStorageService));
+
     /*
     _dio.interceptors.add(LogInterceptor(
       requestBody: true,
       responseBody: true,
     ));
     */
-
-  } 
-
-  @override
-  Future post({required String path, Map<String, dynamic>? data}) async {
-
-    return handleApiRequest(() async {
-      return await _dio.post(path, data: data);
-    });
-    
   }
 
   @override
-  Future get({required String path}) async {
+  Future post({required String path, Map<String, dynamic>? data}) async {
+    return handleApiRequest(() async {
+      return await _dio.post(path, data: data);
+    });
+  }
 
+  @override
+  Future get({
+    required String path,
+    Map<String, dynamic>? queryParameters,
+  }) async {
     try {
-
-      final Response<dynamic>  response = await _dio.get(path);
+      final Response<dynamic> response =
+          await _dio.get(path, queryParameters: queryParameters);
 
       return response;
-
     } on DioException catch (e) {
-
-      throw NetworkException(message: e.response?.statusMessage ?? "", statusCode: e.response!.statusCode ?? 0);
-
+      throw NetworkException(
+          message: e.response?.statusMessage ?? "",
+          statusCode: e.response!.statusCode ?? 0);
     }
-
   }
 
   @override
   Future delete({required String path}) async {
-
     try {
-
-      final Response<dynamic>  response = await _dio.delete(path);
+      final Response<dynamic> response = await _dio.delete(path);
 
       return response;
-
     } on DioException catch (e) {
-
-      throw NetworkException(message: e.response?.statusMessage ?? "", statusCode: e.response!.statusCode ?? 0);
-
+      throw NetworkException(
+          message: e.response?.statusMessage ?? "",
+          statusCode: e.response!.statusCode ?? 0);
     }
-
   }
 
   @override
   Future put({required String path, required Map<String, dynamic> data}) async {
-
     try {
-
-      final Response<dynamic>  response = await _dio.put(path, data: data);
+      final Response<dynamic> response = await _dio.put(path, data: data);
 
       return response;
-
     } on DioException catch (e) {
-
-      throw NetworkException(message: e.response?.statusMessage ?? "", statusCode: e.response!.statusCode?? 0);
-
+      throw NetworkException(
+          message: e.response?.statusMessage ?? "",
+          statusCode: e.response!.statusCode ?? 0);
     }
-    
   }
 
-   @override
-  Future patch({required String path, required Map<String, dynamic> data}) async {
-
+  @override
+  Future patch(
+      {required String path, required Map<String, dynamic> data}) async {
     try {
-
-      final Response<dynamic>  response = await _dio.patch(path, data: data);
+      final Response<dynamic> response = await _dio.patch(path, data: data);
 
       return response;
-
     } on DioException catch (e) {
-
-      throw NetworkException(message: e.response?.statusMessage ?? "", statusCode: e.response!.statusCode?? 0);
-
+      throw NetworkException(
+          message: e.response?.statusMessage ?? "",
+          statusCode: e.response!.statusCode ?? 0);
     }
-    
   }
-
 }

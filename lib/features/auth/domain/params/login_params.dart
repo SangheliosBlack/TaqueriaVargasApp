@@ -2,21 +2,18 @@ import 'package:meta/meta.dart';
 
 @immutable
 class LoginParams {
-  final String email;
+  final String identifier;
   final String password;
-  final String deviceId;
 
   const LoginParams({
-    required this.email,
+    required this.identifier,
     required this.password,
-    required this.deviceId,
   });
 
   Map<String, dynamic> toJson() {
     return {
-      'username': email,
+      'identifier': identifier,
       'password': password,
-      'pos_id': deviceId,
     };
   }
 }

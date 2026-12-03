@@ -11,10 +11,12 @@ class ClientDialogReferenceField extends ConsumerStatefulWidget {
   const ClientDialogReferenceField({super.key});
 
   @override
-  ConsumerState<ClientDialogReferenceField> createState() => _ClientDialogReferenceFieldState();
+  ConsumerState<ClientDialogReferenceField> createState() =>
+      _ClientDialogReferenceFieldState();
 }
 
-class _ClientDialogReferenceFieldState extends ConsumerState<ClientDialogReferenceField> {
+class _ClientDialogReferenceFieldState
+    extends ConsumerState<ClientDialogReferenceField> {
   late final TextEditingController _controller;
 
   @override
@@ -31,14 +33,14 @@ class _ClientDialogReferenceFieldState extends ConsumerState<ClientDialogReferen
 
   @override
   Widget build(BuildContext context) {
-
     ref.listen(
       orderCartProvider.select((state) => state.clientSelected),
       (prev, next) {
         if (next == null) {
           _controller.clear();
         } else {
-          _controller.text = next.references ?? ""; // Asegúrate de que `reference` exista en el modelo
+          _controller.text = next.references ??
+              ""; // Asegúrate de que `reference` exista en el modelo
         }
       },
     );
@@ -51,13 +53,13 @@ class _ClientDialogReferenceFieldState extends ConsumerState<ClientDialogReferen
         ref.read(clientFormProvider.notifier).updateReference(value: value);
       },
       textInputAction: TextInputAction.done,
-      onSubmitted: formStatusIsValid ?  (value) {
+      onSubmitted: formStatusIsValid
+          ? (value) {
+              ref.read(customersProvider.notifier).addClient();
 
-        ref.read(customersProvider.notifier).addClient();
-
-        context.pop();
-        
-      } : null ,
+              context.pop();
+            }
+          : null,
       style: GoogleFonts.poppins(
         color: Colors.black,
         fontSize: 13,
@@ -78,10 +80,10 @@ class _ClientDialogReferenceFieldState extends ConsumerState<ClientDialogReferen
             fontWeight: FontWeight.w300,
           ),
         ),
-        
         filled: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
-        fillColor:  Colors.white,        
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+        fillColor: Colors.white,
         border: OutlineInputBorder(
           borderSide: BorderSide(color: Colors.grey.withAlpha(50)),
           borderRadius: const BorderRadius.all(Radius.circular(10)),

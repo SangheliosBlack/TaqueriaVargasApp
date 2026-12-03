@@ -3,14 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:taqueria_vargas/core/services/messages/messages.dart';
 
-Flushbar? _flushbar; 
+Flushbar<void>? _flushbar;
 
 class MessageServiceImpl implements MessageService {
-
   @override
-  Future<void> showBottom({required BuildContext context, required String title, required String message,required Color backgroundColor}) async {
-
-    _flushbar = Flushbar<bool>(
+  Future<void> showBottom(
+      {required BuildContext context,
+      required String title,
+      required String message,
+      required Color backgroundColor}) async {
+    _flushbar = Flushbar<void>(
       titleSize: 25,
       messageSize: 20,
       flushbarStyle: FlushbarStyle.GROUNDED,
@@ -24,7 +26,7 @@ class MessageServiceImpl implements MessageService {
           color: Colors.white,
           fontSize: 25,
         ),
-        ),
+      ),
       messageText: Text(
         message,
         style: GoogleFonts.quicksand(
@@ -34,7 +36,7 @@ class MessageServiceImpl implements MessageService {
       ),
       mainButton: TextButton(
         onPressed: () {
-          _flushbar?.dismiss(); 
+          _flushbar?.dismiss();
         },
         child: const Icon(
           Icons.close,
@@ -45,8 +47,5 @@ class MessageServiceImpl implements MessageService {
     );
 
     await _flushbar!.show(Navigator.of(context, rootNavigator: true).context);
-
-
   }
-  
 }

@@ -35,7 +35,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           return DataFailed(DioException(
             message: "The server returned an empty response. This could be due to an issue with the server or a timeout. Please try again later.",
             requestOptions: RequestOptions(
-              path: '/api/${Environments.API_VERSION}/${Environments.ENVIROMENT}/auth/login',
+              path: '/auth/login',
             ),
           ));
 
@@ -47,7 +47,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       return DataFailed(DioException(
         message: e.message,
         requestOptions: RequestOptions(
-          path: '/api/${Environments.API_VERSION}/${Environments.ENVIROMENT}/auth/login',
+          path: '/auth/login',
         ),
       ));
 
@@ -60,7 +60,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   
     try {
 
-        final response = await httpClientService.get(path: '/users/me');
+        final response = await httpClientService.get(path: '/auth/me');
 
         if(response.statusCode == 200){
 
@@ -77,7 +77,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           return DataFailed(DioException(
             message: "The server returned an empty response. This could be due to an issue with the server or a timeout. Please try again later.",
             requestOptions: RequestOptions(
-              path: '/api/${Environments.API_VERSION}/${Environments.ENVIROMENT}/auth/login',
+              path: '/auth/login',
             ),
           ));
 
@@ -89,7 +89,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       return DataFailed(DioException(
         message: e.toString(),
         requestOptions: RequestOptions(
-          path: '/api/${Environments.API_VERSION}/${Environments.ENVIROMENT}/auth/login',
+          path: '/auth/login',
         ),
       ));
 
@@ -117,7 +117,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         return DataFailed(DioException(
           message: "The server returned an empty response. This could be due to an issue with the server or a timeout. Please try again later.",
           requestOptions: RequestOptions(
-            path: '/api/${Environments.API_VERSION}/${Environments.ENVIROMENT}/auth/login',
+            path: '/auth/login',
           ),
         ));
 
@@ -129,7 +129,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       return DataFailed(DioException(
         message: e.message,
         requestOptions: RequestOptions(
-          path: '/api/${Environments.API_VERSION}/${Environments.ENVIROMENT}/auth/login',
+          path: '/auth/login',
         ),
       ));
 
